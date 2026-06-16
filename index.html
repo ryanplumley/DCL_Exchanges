@@ -642,6 +642,25 @@ function exchangeNameFor(sheetName, fileName){
   if(sheetName && !/^(table|sheet)\s*\d*$/i.test(String(sheetName).trim())) return String(sheetName).trim();
   return fileBasedName(fileName);
 }
+// Scan rows before the data header for title rows like
+// "Pixie Dust Exchange — June 27, 2026" or "Fish Extender Family".
+// Title cells can be split across columns by the CSV comma in dates,
+// so we re-join with ", " rather than requiring a single cell.
+function findTitleInGrid(grid){
+  const hi=findHeaderRow(grid);
+  const limit=hi>=0?hi:Math.min(grid.length,10);
+  const candidates=[];
+  for(let i=0;i<limit;i++){
+    const nonempty=(grid[i]||[]).map(c=>String(c||'').trim()).filter(Boolean);
+    if(!nonempty.length) continue;
+    const t=nonempty.join(', ').replace(/\s+/g,' ').trim();
+    if(t.length<4) continue;
+    if(/last\s*name|stateroom|cabin/i.test(t)) continue;
+    if(/^group\s*\d/i.test(t)) continue;
+    candidates.push(t);
+  }
+  return candidates.slice(0,2).join(' — ')||null;
+}
 
 // ---- PDF (pdfjs passed in) ----
 async function extractPdfCanonLines(u8, lib){
@@ -731,7 +750,10 @@ async function buildExchangesFromFile(fileName, u8OrText, kind, lib){
   const exchanges=[];
   if(kind==='delimited'){
     const grid=parseDelimited(u8OrText);
-    const ex=linesToExchange(gridToCanonLines(grid), exchangeNameFor('', fileName));
+    // Prefer a title row from the sheet itself (e.g. "Pixie Dust — June 27")
+    // over the generic filename/label fallback.
+    const name=findTitleInGrid(grid)||exchangeNameFor('', fileName);
+    const ex=linesToExchange(gridToCanonLines(grid), name);
     if(ex.records.length) exchanges.push(ex);
   } else if(kind==='pdf'){
     const lines=await extractPdfCanonLines(u8OrText, lib);
@@ -741,7 +763,11 @@ async function buildExchangesFromFile(fileName, u8OrText, kind, lib){
     const sheets=await parseWorkbookSheets(u8OrText);
     for(const sh of sheets){
       const lines=gridToCanonLines(sh.grid);
-      const ex=linesToExchange(lines, exchangeNameFor(sh.name, fileName));
+      // For xlsx, the sheet tab name is usually already good; fall back to
+      // grid title only when the tab name is generic (Sheet1 etc.)
+      let name=exchangeNameFor(sh.name, fileName);
+      if(!name||name==='Exchange'){ name=findTitleInGrid(sh.grid)||name; }
+      const ex=linesToExchange(lines, name||'Exchange');
       if(ex.records.length) exchanges.push(ex);
     }
   }
