@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0A1230" />
-<title>Pixie Dust — Cruise Exchanges</title>
+<title>DCL Exchange Helper — Cruise Exchanges</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Pixie Dust" />
+<meta name="apple-mobile-web-app-title" content="DCL Exchanges" />
 <script type="module">
   try{
     const pdfjsLib = await import('./pdf.min.mjs');
@@ -168,6 +168,9 @@
   @media (min-width:760px){.grid{grid-template-columns:1fr 1fr;gap:13px}.brand h1{font-size:28px}}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
   :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+  .appfooter{max-width:880px;margin:32px auto 0;padding:18px 18px max(24px,env(safe-area-inset-bottom,24px));font-size:11.5px;color:var(--faint);line-height:1.6;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line)}
+  .beta-pill{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(244,205,107,.14);border:1px solid rgba(244,205,107,.35);color:var(--gold-bright)}
+  .ver{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
 
   /* ----- multi-exchange additions ----- */
   .exrow{display:flex;gap:9px}
@@ -208,6 +211,36 @@
   .pc .ex-types{display:flex;flex-direction:column;gap:8px;margin:10px 0}
   .pc .ex-types div{padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(20,34,76,.4);font-size:13.8px;color:#d2d8f0}
   .pc .ex-types b{color:var(--gold-bright)}
+
+  /* ----- google sheet link modal ----- */
+  .modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px}
+  .modal.open{display:flex}
+  .modalbg{position:absolute;inset:0;background:rgba(4,8,22,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .modalcard{position:relative;max-width:440px;width:100%;background:linear-gradient(180deg,var(--bg-1),var(--bg-0) 80%);border:1px solid var(--line-strong);border-radius:var(--r);box-shadow:0 24px 60px -16px rgba(0,0,0,.8);padding:20px}
+  .modalcard h2{font-family:var(--serif);font-size:20px;margin:0 0 6px;font-weight:600}
+  .modalcard p{color:#d2d8f0;font-size:13.5px;line-height:1.55;margin:0 0 14px}
+  .modalcard label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);margin:12px 0 6px}
+  .modalcard input{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(12,22,56,.7);color:var(--ink);font-size:14.5px;font-family:var(--sans);outline:none}
+  .modalcard input:focus{border-color:var(--gold-deep);box-shadow:0 0 0 3px rgba(244,205,107,.14)}
+  .modalerr{margin-top:12px;padding:10px 12px;border-radius:11px;background:var(--alert-bg);border:1px solid var(--alert-line);color:#ffd2d9;font-size:13px;line-height:1.45}
+  .modalerr[hidden]{display:none}
+  .modalbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+  .modalbtns button{font-family:var(--sans);font-size:14px;font-weight:700;padding:11px 18px;border-radius:11px;border:1px solid var(--line);background:rgba(20,34,76,.5);color:var(--ink);cursor:pointer}
+  .modalbtns button:hover{border-color:var(--line-strong)}
+  .modalbtns .btn{border:0;padding:11px 20px}
+  .modalbtns .btn:disabled{opacity:.6;cursor:default}
+  .modalcard.tall{max-width:480px;max-height:88vh;display:flex;flex-direction:column}
+  .modalcard.tall p{flex:none}
+  /* ----- group picker ----- */
+  .gpx{overflow-y:auto;-webkit-overflow-scrolling:touch;margin:2px -4px;padding:0 4px;flex:1}
+  .gpx-ex{margin:0 0 16px}
+  .gpx-h{display:flex;align-items:baseline;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);margin:0 2px 9px}
+  .gpx-all{margin:0 2px 8px}
+  .gpx-row{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(20,34,76,.4);margin-bottom:7px;cursor:pointer;font-size:14.5px;color:var(--ink);user-select:none}
+  .gpx-row:hover{border-color:var(--line-strong)}
+  .gpx-row input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--gold);cursor:pointer}
+  .gpx-row.all{background:rgba(244,205,107,.08);border-color:rgba(244,205,107,.3);font-weight:700}
+  .gpx-empty{color:var(--muted);font-size:13.5px;padding:8px 2px}
 </style>
 </head>
 <body>
@@ -215,7 +248,7 @@
   <div class="topbar">
     <div class="brand">
       <svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5c.4 4.6 2.4 6.6 7 7-4.6.4-6.6 2.4-7 7-.4-4.6-2.4-6.6-7-7 4.6-.4 6.6-2.4 7-7z"/><path d="M19 3c.16 1.7.9 2.44 2.6 2.6-1.7.16-2.44.9-2.6 2.6-.16-1.7-.9-2.44-2.6-2.6C17.1 5.44 17.84 4.7 19 3z" opacity=".8"/><path d="M5 14c.16 1.7.9 2.44 2.6 2.6C5.9 16.76 5.16 17.5 5 19.2c-.16-1.7-.9-2.44-2.6-2.6C4.1 16.44 4.84 15.7 5 14z" opacity=".7"/></svg>
-      <div><h1>Pixie&nbsp;Dust</h1><p id="brandsub">Stateroom gift exchanges</p></div>
+      <div><h1>DCL&nbsp;Exchanges</h1><p id="brandsub">Stateroom gift exchange helper</p></div>
     </div>
     <div class="prog-pill" id="progPill" title="Delivered so far">
       <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
@@ -262,6 +295,9 @@
 <div class="scrim" id="scrim"></div>
 <div class="menu" id="menu" role="menu">
   <button id="mLoad" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 3v13M7 8l5-5 5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>Load / add a file</button>
+  <button id="mLoadSheet" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7l-1 1" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 11a4 4 0 0 0-5.7 0L5.7 13.6a4 4 0 0 0 5.7 5.7l1-1" stroke-linecap="round" stroke-linejoin="round"/></svg>Load from Google Sheets link</button>
+  <button id="mRefreshSheet" role="menuitem" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg>Refresh this list from Google Sheets</button>
+  <button id="mGroups" role="menuitem" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19a6 6 0 0 1 12 0M17 11a3 3 0 1 0-2-5.2M21 19a6 6 0 0 0-5-5.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Choose my groups</button>
   <button id="mHelp" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 16.5v.5" stroke-linecap="round"/></svg>How to use this</button>
   <button id="mResetChecks" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg>Reset check-offs (this exchange)</button>
   <hr/>
@@ -286,6 +322,7 @@
     <div class="drop" id="drop">
       <button class="btn" id="chooseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 3v13M7 8l5-5 5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>Choose file(s)</button>
       <div class="drophint">or drop .pdf, .xlsx, or .csv files here — you can add several</div>
+      <div class="drophint"><button class="linklike" id="openSheetLink" style="padding:0">Or load from a Google Sheets link</button></div>
     </div>
     <div class="types">
       <span>✦ Pixie Dust</span><span>🎣 Fish Extender</span><span>🧲 Magnet</span><span>🎄 Ornament</span>
@@ -298,6 +335,11 @@
   </section>
   <main id="main" hidden></main>
 </div>
+<footer class="appfooter">
+  <span class="beta-pill">Beta</span>
+  DCL Exchange Helper — experimental, use at your own risk. Data stays on your device; no warranties expressed or implied.
+  <span class="ver">v2026.06.16.01</span>
+</footer>
 
 <div class="sheet" id="sheet">
   <div class="sheetbg" id="sheetBg"></div>
@@ -310,7 +352,7 @@
     <div class="pc">
       <p>This is a private little helper for stateroom gift exchanges on your cruise. It turns the organizer’s list into something you can sort, search, and tick off door to door.</p>
 
-      <div class="note2 gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 7v5c0 4.5 3.2 7.5 8 9 4.8-1.5 8-4.5 8-9V7l-8-4z" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Your lists never leave your phone.</b> Files are read right here on your device. Nothing is uploaded to any server — not to the “Pixie Dust” site or anywhere else.</div></div>
+      <div class="note2 gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 7v5c0 4.5 3.2 7.5 8 9 4.8-1.5 8-4.5 8-9V7l-8-4z" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Your lists never leave your phone.</b> Files are read right here on your device. Nothing is uploaded to any server — not to this site or anywhere else. Even when you load a Google Sheets link, the sheet is fetched directly by your device and the link itself is only saved on your device.</div></div>
 
       <h3>Loading your lists</h3>
       <div class="step"><div class="n">1</div><div>Tap <b>Choose file(s)</b> (or <b>Load / add a file</b> in the ⋯ menu) and pick what your organizer shared.</div></div>
@@ -326,8 +368,9 @@
 
       <h3>Picking your exchange &amp; group</h3>
       <div class="step"><div class="n">1</div><div>Use the top <b>exchange</b> dropdown to switch between the lists you loaded.</div></div>
-      <div class="step"><div class="n">2</div><div>If that exchange is split into groups, a <b>group</b> dropdown appears next to it — choose the one you’re in to see just your families. Pick <b>All groups</b> to see everyone.</div></div>
-      <div class="step"><div class="n">3</div><div><b>Sort</b> by group, deck, last name, room, or occasion. The <b>deck</b> dropdown narrows to one floor. <b>Search</b> matches names, rooms, and characters.</div></div>
+      <div class="step"><div class="n">2</div><div>When you load a list that’s split into groups, you’ll be asked <b>which groups you’re in</b>. The app then shows just those — no clutter from the rest. You can change this anytime with <b>Choose my groups</b> in the ⋯ menu.</div></div>
+      <div class="step"><div class="n">3</div><div>The <b>group</b> dropdown next to the exchange lets you flip between <b>All my groups</b>, any single group you picked, or <b>Everyone (all groups)</b> when you need to see the whole list.</div></div>
+      <div class="step"><div class="n">4</div><div><b>Sort</b> by group, deck, last name, room, or occasion. The <b>deck</b> dropdown narrows to one floor. <b>Search</b> matches names, rooms, and characters.</div></div>
 
       <h3>Checking off deliveries</h3>
       <p>Tap the circle on a card to mark a stateroom delivered — it dims and the progress ring fills. Tap again to undo. Check-offs are tracked <b>separately for each exchange</b> and saved on this device. Filter to <b>To do</b> or <b>Delivered</b> anytime.</p>
@@ -335,12 +378,51 @@
 
       <h3>Keep it on your phone (works offline)</h3>
       <p>Add it to your home screen so it opens like an app and works with no signal — perfect for at sea.</p>
+      <div class="note2 gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4 3 19h18L12 4z" stroke-linejoin="round"/><path d="M12 10v4M12 17v.5" stroke-linecap="round"/></svg><div><b>Add to your Home Screen first, then load your lists in the installed app.</b> The Home Screen version is a separate copy — lists and check-offs you added in the browser won’t carry over to it, so it starts empty. Do the install before you load anything to avoid re-doing it.</div></div>
       <div class="note2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2" stroke-linecap="round"/></svg><div><b>iPhone (Safari):</b> tap the <span class="kbd">Share</span> button (the box with an up-arrow), scroll down, then tap <span class="kbd">Add to Home Screen</span>.</div></div>
       <div class="note2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2" stroke-linecap="round"/></svg><div><b>Android (Chrome):</b> open the <span class="kbd">⋮</span> menu and choose <span class="kbd">Add to Home screen</span> (sometimes shown as <span class="kbd">Install app</span>).</div></div>
       <p style="color:var(--faint);font-size:13px">Do this while you still have wifi. After the first open it keeps working offline, and your lists and check-offs stay put.</p>
 
       <h3>Managing lists</h3>
       <p>The ⋯ menu lets you <b>add more files</b>, <b>reset check-offs</b> for the current exchange, <b>remove one exchange</b>, or <b>remove everything</b>. When a newer list comes out, just load the new file — it replaces the old one with the same name and keeps your check-offs where the families match.</p>
+
+      <h3>Loading from a Google Sheets link</h3>
+      <p>If your organizer shares a Google Sheets link instead of a file, you can load it directly:</p>
+      <div class="step"><div class="n">1</div><div>In Google Sheets, tap <b>Share</b> and set access to <b>“Anyone with the link” → Viewer</b>. Then copy the link.</div></div>
+      <div class="step"><div class="n">2</div><div>In this app, choose <b>Load from Google Sheets link</b> (on the welcome screen or the ⋯ menu), paste the link, and give it a name.</div></div>
+      <div class="step"><div class="n">3</div><div>The sheet is downloaded once and saved on your device — after that it works offline like any other loaded list.</div></div>
+      <div class="note2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Loaded a list this way? Use <b>Refresh this list from Google Sheets</b> in the ⋯ menu (while online) to pull the latest updates without losing your check-offs.</div></div>
+      <div class="note2 gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 7v5c0 4.5 3.2 7.5 8 9 4.8-1.5 8-4.5 8-9V7l-8-4z" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg><div>The link only goes from your device straight to Google — it’s saved on your device only, never sent anywhere else.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="sheetModal">
+  <div class="modalbg" id="sheetModalBg"></div>
+  <div class="modalcard">
+    <h2>Load from Google Sheets</h2>
+    <p>Paste a link to a Google Sheet that’s shared as <b>“Anyone with the link” → Viewer</b>. If a specific tab is open in your browser, that tab will be loaded.</p>
+    <label for="sheetUrl">Google Sheets link</label>
+    <input id="sheetUrl" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" autocapitalize="off" autocorrect="off" />
+    <label for="sheetName">Name for this list (optional)</label>
+    <input id="sheetName" type="text" placeholder="e.g. Pixie Dust" autocomplete="off" />
+    <div class="modalerr" id="sheetErr" hidden></div>
+    <div class="modalbtns">
+      <button id="sheetCancel" type="button">Cancel</button>
+      <button id="sheetLoad" class="btn" type="button">Load</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="groupModal">
+  <div class="modalbg" id="groupModalBg"></div>
+  <div class="modalcard tall">
+    <h2>Which groups are you in?</h2>
+    <p>Pick the groups you’re delivering to. You’ll see just those — and can still switch to <b>All my groups</b> or any single group. Change this anytime from the ⋯ menu.</p>
+    <div class="gpx" id="groupPicker"></div>
+    <div class="modalbtns">
+      <button id="groupEveryone" type="button">Show everyone</button>
+      <button id="groupSave" class="btn" type="button">Save</button>
     </div>
   </div>
 </div>
@@ -680,7 +762,7 @@ function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){}
 function storageWorks(){ try{ const k='__pd_probe__'; localStorage.setItem(k,'1'); const ok=localStorage.getItem(k)==='1'; localStorage.removeItem(k); return ok; }catch(e){ return false; } }
 let EXCHANGES = lsGet(LS.ex, []);
 let DONE = new Set(lsGet(LS.done, []));
-let PREFS = Object.assign({sort:'group',filter:'all',floor:'all',exchangeId:null,groupByEx:{},tipDismissed:false}, lsGet(LS.prefs,{}));
+let PREFS = Object.assign({sort:'group',filter:'all',floor:'all',exchangeId:null,groupByEx:{},myGroupsByEx:{},tipDismissed:false}, lsGet(LS.prefs,{}));
 let RECORDS = [];
 let QUERY = '';
 function saveEx(){ lsSet(LS.ex, EXCHANGES); }
@@ -732,10 +814,24 @@ function prepare(recs){
 
 /* ===== current exchange/group helpers ===== */
 function curEx(){ return EXCHANGES.find(e=>e.id===PREFS.exchangeId) || EXCHANGES[0] || null; }
-function curGroup(){ const ex=curEx(); if(!ex||!ex.hasGroups) return 'all'; return PREFS.groupByEx[ex.id]||'all'; }
+// the groups the user picked for an exchange (only those still present in the list)
+function myGroups(ex){ if(!ex) return []; const sel=PREFS.myGroupsByEx[ex.id]||[]; return sel.filter(g=>ex.groups.includes(g)); }
+function curGroup(){
+  const ex=curEx(); if(!ex||!ex.hasGroups) return 'all';
+  const mine=myGroups(ex); const stored=PREFS.groupByEx[ex.id];
+  if(stored==='all') return 'all';
+  if(stored==='mine') return mine.length?'mine':'all';
+  if(stored && ex.groups.includes(stored)) return stored;
+  return mine.length?'mine':'all';
+}
 function doneKey(id){ const ex=curEx(); return (ex?ex.id:'?')+'::'+id; }
 function isDone(r){ return DONE.has(doneKey(r.id)); }
-function passesGroup(r){ const g=curGroup(); if(g==='all') return true; return (r.group||'')===g; }
+function passesGroup(r){
+  const ex=curEx(); if(!ex||!ex.hasGroups) return true;
+  const g=curGroup(); if(g==='all') return true;
+  if(g==='mine'){ const mine=myGroups(ex); return mine.length?mine.includes(r.group||''):true; }
+  return (r.group||'')===g;
+}
 function groupRecords(){ return RECORDS.filter(passesGroup); }
 
 /* ===== icons ===== */
@@ -749,7 +845,8 @@ const IC={
 /* ===== card ===== */
 function cardHtml(r){
   const done=isDone(r); const ex=curEx();
-  const badge=(ex&&ex.hasGroups&&curGroup()==='all'&&r.group)?`<span class="gbadge">${esc(r.group)}</span>`:'';
+  const gv=curGroup();
+  const badge=(ex&&ex.hasGroups&&(gv==='all'||gv==='mine')&&r.group)?`<span class="gbadge">${esc(r.group)}</span>`:'';
   const occ=cleanish(r.occasion);
   const ribbon=occ?`<div class="ribbon">${IC.spark}<span>${esc(occ)}</span></div>`:'';
   const confChip=r.confirmed?`<span class="tag conf">${IC.check}Sailing confirmed</span>`:'';
@@ -815,7 +912,16 @@ function rebuildControls(){
   exSel.value=ex.id;
   const gWrap=$('#groupWrap'), gSel=$('#group');
   if(ex.hasGroups){
-    gSel.innerHTML=`<option value="all">All groups</option>`+ex.groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
+    const mine=myGroups(ex);
+    let opts;
+    if(mine.length){
+      opts=`<option value="mine">All my groups</option>`
+        +mine.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')
+        +`<option value="all">Everyone (all groups)</option>`;
+    }else{
+      opts=`<option value="all">All groups</option>`+ex.groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
+    }
+    gSel.innerHTML=opts;
     gSel.value=curGroup(); gWrap.style.display='';
   }else{ gWrap.style.display='none'; }
   const allowed=['deck','name','room'];
@@ -915,9 +1021,16 @@ si.addEventListener('input',e=>{ QUERY=e.target.value.trim().toLowerCase(); $('#
 $('#clearSearch').addEventListener('click',()=>{ si.value=''; QUERY=''; $('#clearSearch').style.display='none'; render(); si.focus(); });
 
 function closeMenu(){ $('#menu').classList.remove('open'); $('#scrim').classList.remove('open'); }
-$('#menuBtn').addEventListener('click',()=>{ const open=$('#menu').classList.toggle('open'); $('#scrim').classList.toggle('open',open); });
+$('#menuBtn').addEventListener('click',()=>{
+  const open=$('#menu').classList.toggle('open'); $('#scrim').classList.toggle('open',open);
+  if(open){
+    const ex=curEx();
+    $('#mRefreshSheet').style.display=(ex&&ex.source)?'':'none';
+    $('#mGroups').style.display=pickerExchanges(null).length?'':'none';
+  }
+});
 $('#scrim').addEventListener('click',closeMenu);
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); closeHelp(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); closeHelp(); closeSheetModal(); closeGroupPicker(); } });
 $('#mLoad').addEventListener('click',()=>{ closeMenu(); $('#file').click(); });
 $('#mHelp').addEventListener('click',()=>{ closeMenu(); openHelp(); });
 $('#mResetChecks').addEventListener('click',()=>{ closeMenu(); const ex=curEx(); if(!ex) return;
@@ -943,12 +1056,18 @@ $('#sheetBg').addEventListener('click',closeHelp);
 $('#openHelp').addEventListener('click',openHelp);
 
 /* ===== home-screen tip ===== */
+const isStandalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
 function renderTip(){
-  const tip=$('#hsTip'); if(PREFS.tipDismissed){ tip.classList.add('hide'); return; }
+  const tip=$('#hsTip');
+  // Already installed? No need for the install nudge.
+  if(PREFS.tipDismissed || isStandalone){ tip.classList.add('hide'); return; }
   tip.classList.remove('hide');
-  $('#tipBody').innerHTML = isIOS
-    ? 'Keep this handy all week: tap the <b>Share</b> button, then <b>Add to Home Screen</b>. It opens like an app and works offline at sea.'
-    : 'Keep this handy all week: open your browser menu and choose <b>Add to Home screen</b> (or <b>Install app</b>). It opens like an app and works offline at sea.';
+  const how = isIOS
+    ? 'tap the <b>Share</b> button, then <b>Add to Home Screen</b>'
+    : 'open your browser menu and choose <b>Add to Home screen</b> (or <b>Install app</b>)';
+  $('#tipBody').innerHTML =
+    'Keep this handy all week: '+how+'. It opens like an app and works offline at sea. '
+    +'<b>Add it to your Home Screen first, then load your lists in the installed app</b> — lists loaded here in the browser don’t carry over to the Home Screen version.';
 }
 $('#tipDismiss').addEventListener('click',()=>{ PREFS.tipDismissed=true; savePrefs(); $('#hsTip').classList.add('hide'); });
 
@@ -968,6 +1087,8 @@ function upsertExchange(ex){
   const id=slug(ex.name);
   const rec={ id, name:ex.name, hasGroups:ex.hasGroups, groups:ex.groups, cols:ex.cols, records:ex.records };
   const i=EXCHANGES.findIndex(e=>e.id===id);
+  if(ex.source) rec.source=ex.source;
+  else if(i>=0 && EXCHANGES[i].source) rec.source=EXCHANGES[i].source;
   if(i>=0) EXCHANGES[i]=rec; else EXCHANGES.push(rec);
   return rec;
 }
@@ -988,6 +1109,7 @@ async function handleFiles(files){
   setExchange(curEx().id);
   showList();
   if(errs.length) showErr(errs.join('  •  '));
+  maybeOnboardGroups(added);
 }
 function errMessage(m){
   m=m||'';
@@ -996,6 +1118,144 @@ function errMessage(m){
   if(m==='no-decompress') return 'this browser can’t open .xlsx offline — try CSV';
   if(/^method-/.test(m)) return 'unusual .xlsx compression — re-save or export CSV';
   return 'couldn’t read this file — try the .xlsx or .csv version';
+}
+
+/* ===== Google Sheets link import =====
+   The user pastes a link to their own Google Sheet (shared as "Anyone with
+   the link" -> Viewer). We never embed or store any links in this app's
+   code — only what the user pastes, kept in this device's local storage. */
+function parseSheetUrl(url){
+  const m=String(url||'').match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  if(!m) return null;
+  const gidM=String(url).match(/[#&?]gid=(\d+)/);
+  return { id:m[1], gid: gidM ? gidM[1] : '0' };
+}
+function sheetCsvUrl(src){ return `https://docs.google.com/spreadsheets/d/${src.id}/gviz/tq?tqx=out:csv&gid=${src.gid}`; }
+async function fetchSheetCsv(src){
+  let resp;
+  try{ resp=await fetch(sheetCsvUrl(src), {credentials:'omit', cache:'no-store'}); }
+  catch(e){ throw new Error('sheet-network'); }
+  if(!resp.ok) throw new Error(resp.status===404?'sheet-notfound':'sheet-private');
+  const text=await resp.text();
+  if(/^\s*<(!doctype|html)/i.test(text)) throw new Error('sheet-private');
+  return text;
+}
+async function loadFromSheetUrl(url, label){
+  const src=parseSheetUrl(url);
+  if(!src) throw new Error('sheet-badurl');
+  const text=await fetchSheetCsv(src);
+  const fileName=(label&&label.trim()?label.trim():'Google Sheet')+'.csv';
+  const exs=await buildExchangesFromFile(fileName, text, 'delimited', null);
+  if(!exs||!exs.length) throw new Error('sheet-norows');
+  for(const ex of exs) ex.source={id:src.id, gid:src.gid, label:(label||'').trim()};
+  return exs;
+}
+function sheetErrMessage(m){
+  if(m==='sheet-badurl') return 'That doesn’t look like a Google Sheets link. Open the sheet in your browser, copy the full address bar link, and paste it here.';
+  if(m==='sheet-private'||m==='sheet-notfound') return 'Couldn’t read that sheet. In Google Sheets, tap Share, set access to “Anyone with the link” → Viewer, then try again.';
+  if(m==='sheet-norows') return 'That sheet/tab loaded, but no stateroom rows were found on it. Make sure the link points at the tab with the data (it should have a “Last Name” and “Stateroom” column).';
+  if(m==='sheet-network') return 'Couldn’t reach Google — check your connection and try again.';
+  return 'Couldn’t load that sheet — make sure it’s shared as “Anyone with the link” → Viewer and you’re online, then try again.';
+}
+function openSheetModal(){
+  $('#sheetErr').hidden=true; $('#sheetUrl').value=''; $('#sheetName').value='';
+  $('#sheetModal').classList.add('open');
+  setTimeout(()=>$('#sheetUrl').focus(),50);
+}
+function closeSheetModal(){ $('#sheetModal').classList.remove('open'); }
+$('#openSheetLink').addEventListener('click',openSheetModal);
+$('#mLoadSheet').addEventListener('click',()=>{ closeMenu(); openSheetModal(); });
+$('#sheetCancel').addEventListener('click',closeSheetModal);
+$('#sheetModalBg').addEventListener('click',closeSheetModal);
+$('#sheetLoad').addEventListener('click',async()=>{
+  const url=$('#sheetUrl').value.trim(), name=$('#sheetName').value.trim();
+  const errEl=$('#sheetErr'); errEl.hidden=true;
+  if(!url){ errEl.textContent='Paste a Google Sheets link first.'; errEl.hidden=false; return; }
+  const btn=$('#sheetLoad'); btn.disabled=true; const oldLabel=btn.textContent; btn.textContent='Loading…';
+  try{
+    const exs=await loadFromSheetUrl(url, name);
+    const added=exs.map(ex=>upsertExchange(ex).id);
+    saveEx();
+    if(added.length){ PREFS.exchangeId=added[added.length-1]; savePrefs(); }
+    closeSheetModal(); hideErr();
+    setExchange(curEx().id); showList();
+    maybeOnboardGroups(added);
+  }catch(err){
+    errEl.textContent=sheetErrMessage(err&&err.message); errEl.hidden=false;
+  }finally{ btn.disabled=false; btn.textContent=oldLabel; }
+});
+$('#mRefreshSheet').addEventListener('click',async()=>{
+  closeMenu(); const ex=curEx(); if(!ex||!ex.source) return;
+  showLoading();
+  try{
+    const text=await fetchSheetCsv(ex.source);
+    const fileName=(ex.source.label||ex.name)+'.csv';
+    const exs=await buildExchangesFromFile(fileName, text, 'delimited', null);
+    if(!exs||!exs.length) throw new Error('sheet-norows');
+    for(const e2 of exs){ e2.source=ex.source; upsertExchange(e2); }
+    saveEx();
+    setExchange(curEx().id); showList();
+  }catch(err){
+    setExchange(ex.id); showList();
+    showErr(sheetErrMessage(err&&err.message));
+  }
+});
+
+/* ===== group picker (onboarding + edit anytime) ===== */
+let GROUP_PICKER_IDS=[];
+function pickerExchanges(ids){ return EXCHANGES.filter(e=>e.hasGroups && e.groups.length && (!ids||ids.includes(e.id))); }
+function buildGroupPicker(ids){
+  const list=pickerExchanges(ids); GROUP_PICKER_IDS=list.map(e=>e.id);
+  const box=$('#groupPicker');
+  if(!list.length){ box.innerHTML='<div class="gpx-empty">None of your loaded lists are split into groups, so there’s nothing to pick here.</div>'; return false; }
+  const multi=list.length>1;
+  box.innerHTML=list.map(ex=>{
+    const sel=new Set(myGroups(ex));
+    const head=multi?`<div class="gpx-h">${esc(ex.name)}</div>`:'';
+    const all=`<label class="gpx-row all"><input type="checkbox" class="gpx-master"/><span>Select all groups</span></label>`;
+    const rows=ex.groups.map(g=>`<label class="gpx-row"><input type="checkbox" value="${esc(g)}" ${sel.has(g)?'checked':''}/><span>${esc(g)}</span></label>`).join('');
+    return `<div class="gpx-ex" data-ex="${esc(ex.id)}">${head}${all}${rows}</div>`;
+  }).join('');
+  [...box.children].forEach(syncMaster);
+  return true;
+}
+function syncMaster(sec){
+  const boxes=[...sec.querySelectorAll('input:not(.gpx-master)')];
+  const master=sec.querySelector('.gpx-master'); if(!master) return;
+  const n=boxes.filter(b=>b.checked).length;
+  master.checked=boxes.length>0 && n===boxes.length;
+  master.indeterminate=n>0 && n<boxes.length;
+}
+$('#groupPicker').addEventListener('change',e=>{
+  const cb=e.target.closest('input[type=checkbox]'); if(!cb) return;
+  const sec=cb.closest('.gpx-ex'); if(!sec) return;
+  if(cb.classList.contains('gpx-master')){
+    sec.querySelectorAll('input:not(.gpx-master)').forEach(b=>b.checked=cb.checked);
+    cb.indeterminate=false;
+  }else{ syncMaster(sec); }
+});
+function openGroupPicker(ids){ if(!buildGroupPicker(ids)) return false; $('#groupModal').classList.add('open'); return true; }
+function closeGroupPicker(){ $('#groupModal').classList.remove('open'); }
+function applyPickerAndRefresh(){ savePrefs(); closeGroupPicker(); const ex=curEx(); if(ex){ setExchange(ex.id); showList(); } }
+$('#groupSave').addEventListener('click',()=>{
+  [...$('#groupPicker').children].forEach(sec=>{
+    const id=sec.dataset.ex; if(!id) return;
+    const sel=[...sec.querySelectorAll('input:not(.gpx-master)')].filter(b=>b.checked).map(b=>b.value);
+    PREFS.myGroupsByEx[id]=sel; delete PREFS.groupByEx[id];
+  });
+  applyPickerAndRefresh();
+});
+$('#groupEveryone').addEventListener('click',()=>{
+  GROUP_PICKER_IDS.forEach(id=>{ PREFS.myGroupsByEx[id]=[]; delete PREFS.groupByEx[id]; });
+  applyPickerAndRefresh();
+});
+$('#groupModalBg').addEventListener('click',closeGroupPicker);
+$('#mGroups').addEventListener('click',()=>{ closeMenu(); openGroupPicker(null); });
+// onboard newly loaded exchanges that have groups and haven't been picked yet
+function maybeOnboardGroups(addedIds){
+  const ids=(addedIds||[]).filter(id=>{ const ex=EXCHANGES.find(e=>e.id===id); return ex&&ex.hasGroups&&ex.groups.length&&!(id in PREFS.myGroupsByEx); });
+  if(ids.length) return openGroupPicker(ids);
+  return false;
 }
 
 /* ===== set exchange ===== */

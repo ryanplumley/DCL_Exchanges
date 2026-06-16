@@ -1,6 +1,6 @@
 {
-  "name": "Pixie Dust — Cruise Exchanges",
-  "short_name": "Pixie Dust",
+  "name": "DCL Exchange Helper — Cruise Exchanges",
+  "short_name": "DCL Exchanges",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
