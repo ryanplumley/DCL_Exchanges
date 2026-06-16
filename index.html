@@ -1066,12 +1066,13 @@ $('#mRemoveEx').addEventListener('click',()=>{ closeMenu(); const ex=curEx(); if
   if(confirm('Remove “'+ex.name+'” from this device? You can re-load its file anytime.')){
     EXCHANGES=EXCHANGES.filter(e=>e.id!==ex.id);
     DONE=new Set([...DONE].filter(k=>!k.startsWith(ex.id+'::')));
+    delete PREFS.myGroupsByEx[ex.id]; delete PREFS.groupByEx[ex.id];
     saveEx(); saveDone();
     if(EXCHANGES.length){ PREFS.exchangeId=EXCHANGES[0].id; savePrefs(); setExchange(EXCHANGES[0].id); showList(); }
     else { PREFS.exchangeId=null; savePrefs(); showEmpty(); } } });
 $('#mClear').addEventListener('click',()=>{ closeMenu();
   if(confirm('Remove ALL loaded exchanges and check-offs from this device?')){
-    EXCHANGES=[]; DONE=new Set(); PREFS.exchangeId=null; PREFS.groupByEx={};
+    EXCHANGES=[]; DONE=new Set(); PREFS.exchangeId=null; PREFS.groupByEx={}; PREFS.myGroupsByEx={};
     saveEx(); saveDone(); savePrefs(); RECORDS=[]; showEmpty(); } });
 
 /* ===== instructions sheet ===== */
@@ -1162,7 +1163,7 @@ async function fetchSheetCsv(src){
   try{ resp=await fetch(sheetCsvUrl(src), {credentials:'omit', cache:'no-store'}); }
   catch(e){ throw new Error('sheet-network'); }
   if(!resp.ok) throw new Error(resp.status===404?'sheet-notfound':'sheet-private');
-  const text=await resp.text();
+  const text=(await resp.text()).replace(/^﻿/,'');
   if(/^\s*<(!doctype|html)/i.test(text)) throw new Error('sheet-private');
   return text;
 }
