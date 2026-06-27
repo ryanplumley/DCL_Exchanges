@@ -338,7 +338,7 @@
 <footer class="appfooter">
   <span class="beta-pill">Beta</span>
   DCL Exchange Helper — experimental, use at your own risk. Data stays on your device; no warranties expressed or implied.
-  <span class="ver">v2026.06.16.01</span>
+  <span class="ver">v2026.06.16.02</span>
 </footer>
 
 <div class="sheet" id="sheet">
@@ -389,9 +389,10 @@
       <h3>Loading from a Google Sheets link</h3>
       <p>If your organizer shares a Google Sheets link instead of a file, you can load it directly:</p>
       <div class="step"><div class="n">1</div><div>In Google Sheets, tap <b>Share</b> and set access to <b>“Anyone with the link” → Viewer</b>. Then copy the link.</div></div>
-      <div class="step"><div class="n">2</div><div>In this app, choose <b>Load from Google Sheets link</b> (on the welcome screen or the ⋯ menu), paste the link, and give it a name.</div></div>
-      <div class="step"><div class="n">3</div><div>The sheet is downloaded once and saved on your device — after that it works offline like any other loaded list.</div></div>
-      <div class="note2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Loaded a list this way? Use <b>Refresh this list from Google Sheets</b> in the ⋯ menu (while online) to pull the latest updates without losing your check-offs.</div></div>
+      <div class="step"><div class="n">2</div><div>In this app, choose <b>Load from Google Sheets link</b> (on the welcome screen or the ⋯ menu) and paste the link.</div></div>
+      <div class="step"><div class="n">3</div><div><b>Every tab</b> in the spreadsheet is loaded as its own list — so one link can bring in Pixie Dust and all the Fish Extender groups at once. Each tab’s name (or its title row) becomes the list name.</div></div>
+      <div class="step"><div class="n">4</div><div>The spreadsheet is downloaded once and saved on your device — after that it works offline like any other loaded list.</div></div>
+      <div class="note2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Loaded this way? Use <b>Refresh this list from Google Sheets</b> in the ⋯ menu (while online) to pull the latest updates for every tab without losing your check-offs.</div></div>
       <div class="note2 gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 7v5c0 4.5 3.2 7.5 8 9 4.8-1.5 8-4.5 8-9V7l-8-4z" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg><div>The link only goes from your device straight to Google — it’s saved on your device only, never sent anywhere else.</div></div>
     </div>
   </div>
@@ -401,11 +402,11 @@
   <div class="modalbg" id="sheetModalBg"></div>
   <div class="modalcard">
     <h2>Load from Google Sheets</h2>
-    <p>Paste a link to a Google Sheet that’s shared as <b>“Anyone with the link” → Viewer</b>. If a specific tab is open in your browser, that tab will be loaded.</p>
+    <p>Paste a link to a Google Sheet that’s shared as <b>“Anyone with the link” → Viewer</b>. <b>Every tab</b> in the spreadsheet loads as its own list (Pixie Dust, Fish Extender, and so on).</p>
     <label for="sheetUrl">Google Sheets link</label>
     <input id="sheetUrl" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" autocapitalize="off" autocorrect="off" />
-    <label for="sheetName">Name for this list (optional)</label>
-    <input id="sheetName" type="text" placeholder="e.g. Pixie Dust" autocomplete="off" />
+    <label for="sheetName">Fallback name (optional)</label>
+    <input id="sheetName" type="text" placeholder="Used only if a tab has no title" autocomplete="off" />
     <div class="modalerr" id="sheetErr" hidden></div>
     <div class="modalbtns">
       <button id="sheetCancel" type="button">Cancel</button>
@@ -1158,6 +1159,7 @@ function parseSheetUrl(url){
   return { id:m[1], gid: gidM ? gidM[1] : '0' };
 }
 function sheetCsvUrl(src){ return `https://docs.google.com/spreadsheets/d/${src.id}/gviz/tq?tqx=out:csv&gid=${src.gid}`; }
+function sheetXlsxUrl(src){ return `https://docs.google.com/spreadsheets/d/${src.id}/export?format=xlsx`; }
 async function fetchSheetCsv(src){
   let resp;
   try{ resp=await fetch(sheetCsvUrl(src), {credentials:'omit', cache:'no-store'}); }
@@ -1167,20 +1169,39 @@ async function fetchSheetCsv(src){
   if(/^\s*<(!doctype|html)/i.test(text)) throw new Error('sheet-private');
   return text;
 }
+// Fetch the WHOLE workbook (every tab) as .xlsx when the browser can unzip it,
+// so one link loads Pixie Dust + all FE tabs at once. Falls back to the single
+// linked tab as CSV if the xlsx export is blocked (CORS / old browser).
+async function fetchSheetWorkbook(src){
+  if(typeof DecompressionStream!=='undefined'){
+    try{
+      const resp=await fetch(sheetXlsxUrl(src), {credentials:'omit', cache:'no-store'});
+      if(resp.ok){
+        const buf=new Uint8Array(await resp.arrayBuffer());
+        if(buf[0]===0x50 && buf[1]===0x4b) return {kind:'xlsx', data:buf};
+      }
+    }catch(e){ /* fall through to single-tab CSV */ }
+  }
+  return {kind:'delimited', data:await fetchSheetCsv(src)};
+}
+async function buildFromSheet(src, label){
+  const lbl=(label==null?'':String(label)).trim();
+  const wb=await fetchSheetWorkbook(src);
+  const fileName=(lbl||'Google Sheet')+(wb.kind==='xlsx'?'.xlsx':'.csv');
+  const exs=await buildExchangesFromFile(fileName, wb.data, wb.kind, null);
+  if(!exs||!exs.length) throw new Error('sheet-norows');
+  for(const ex of exs) ex.source={id:src.id, gid:src.gid, label:lbl};
+  return exs;
+}
 async function loadFromSheetUrl(url, label){
   const src=parseSheetUrl(url);
   if(!src) throw new Error('sheet-badurl');
-  const text=await fetchSheetCsv(src);
-  const fileName=(label&&label.trim()?label.trim():'Google Sheet')+'.csv';
-  const exs=await buildExchangesFromFile(fileName, text, 'delimited', null);
-  if(!exs||!exs.length) throw new Error('sheet-norows');
-  for(const ex of exs) ex.source={id:src.id, gid:src.gid, label:(label||'').trim()};
-  return exs;
+  return buildFromSheet(src, label);
 }
 function sheetErrMessage(m){
   if(m==='sheet-badurl') return 'That doesn’t look like a Google Sheets link. Open the sheet in your browser, copy the full address bar link, and paste it here.';
   if(m==='sheet-private'||m==='sheet-notfound') return 'Couldn’t read that sheet. In Google Sheets, tap Share, set access to “Anyone with the link” → Viewer, then try again.';
-  if(m==='sheet-norows') return 'That sheet/tab loaded, but no stateroom rows were found on it. Make sure the link points at the tab with the data (it should have a “Last Name” and “Stateroom” column).';
+  if(m==='sheet-norows') return 'That sheet loaded, but no stateroom rows were found. Make sure at least one tab has a “Last Name” and “Stateroom” column.';
   if(m==='sheet-network') return 'Couldn’t reach Google — check your connection and try again.';
   return 'Couldn’t load that sheet — make sure it’s shared as “Anyone with the link” → Viewer and you’re online, then try again.';
 }
@@ -1213,17 +1234,15 @@ $('#sheetLoad').addEventListener('click',async()=>{
 });
 $('#mRefreshSheet').addEventListener('click',async()=>{
   closeMenu(); const ex=curEx(); if(!ex||!ex.source) return;
-  showLoading();
+  const keepId=ex.id, src=ex.source; showLoading();
   try{
-    const text=await fetchSheetCsv(ex.source);
-    const fileName=(ex.source.label||ex.name)+'.csv';
-    const exs=await buildExchangesFromFile(fileName, text, 'delimited', null);
-    if(!exs||!exs.length) throw new Error('sheet-norows');
-    for(const e2 of exs){ e2.source=ex.source; upsertExchange(e2); }
+    const exs=await buildFromSheet(src, src.label||ex.name);
+    for(const e2 of exs) upsertExchange(e2);
     saveEx();
-    setExchange(curEx().id); showList();
+    if(!curEx()){ PREFS.exchangeId=EXCHANGES[0]?EXCHANGES[0].id:null; savePrefs(); }
+    setExchange(curEx()?curEx().id:keepId); showList();
   }catch(err){
-    setExchange(ex.id); showList();
+    setExchange(keepId); showList();
     showErr(sheetErrMessage(err&&err.message));
   }
 });
